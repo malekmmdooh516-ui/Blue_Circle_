@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blue Circle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f5efe6;
+    color:#2d3748;
+    padding:25px;
+}
+
+.container{
+    width:100%;
+    max-width:1300px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:34px;
+    font-weight:700;
+}
+
+.header p{
+    margin-top:8px;
+    color:#7b6f65;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+    gap:22px;
+}
+
+.large-card{
+    grid-column:span 2;
+}
+
+@media(max-width:900px){
+
+.large-card{
+    grid-column:span 1;
+}
+
+}
+
+.card{
+    background:#fffaf5;
+    border-radius:30px;
+    padding:24px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.06);
+}
+
+.card h2{
+    margin-bottom:18px;
+    font-size:22px;
+}
+
+.glucose{
+    text-align:center;
+}
+
+.glucose-value{
+    font-size:70px;
+    font-weight:700;
+    color:#16a34a;
+}
+
+.status{
+    display:inline-block;
+    margin-top:15px;
+    padding:10px 20px;
+    border-radius:50px;
+    background:#dcfce7;
+    color:#15803d;
+    font-weight:600;
+}
+
+.chart-controls{
+    display:flex;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.chart-controls button{
+    flex:1;
+    border:none;
+    padding:13px;
+    border-radius:14px;
+    background:#eadbc8;
+    cursor:pointer;
+    font-weight:600;
+    color:#5f5348;
+    transition:.3s;
+}
+
+.chart-controls button:hover{
+    background:#c8a27a;
+    color:white;
+}
+
+.list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.item{
+    background:#f8f1e8;
+    padding:16px;
+    border-radius:18px;
+}
+
+.item small{
+    color:#7b6f65;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+.buttons button{
+    border:none;
+    padding:15px;
+    border-radius:18px;
+    background:#c8a27a;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.buttons button:hover{
+    transform:scale(1.03);
+}
+
+.alert{
+    padding:18px;
+    border-radius:18px;
+    background:#fef2f2;
+    color:#dc2626;
+    line-height:1.7;
+}
+
+.report-box{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+.report{
+    background:#f8f1e8;
+    padding:18px;
+    border-radius:18px;
+    text-align:center;
+}
+
+.report h3{
+    margin-bottom:10px;
+}
+
+.popup{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.popup-content{
+    width:90%;
+    max-width:420px;
+    background:white;
+    padding:25px;
+    border-radius:28px;
+}
+
+.popup-content h2{
+    margin-bottom:18px;
+}
+
+.popup-content input{
+    width:100%;
+    padding:14px;
+    border:none;
+    background:#f5efe6;
+    border-radius:14px;
+    margin-bottom:14px;
+}
+
+.popup-content button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:#c8a27a;
+    color:white;
+    font-weight:600;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.close-btn{
+    background:#ef4444 !important;
+}
+
+.history-box{
+    max-height:300px;
+    overflow:auto;
+}
+
+.history-item{
+    background:#f8f1e8;
+    padding:14px;
+    border-radius:14px;
+    margin-bottom:12px;
+}
+
+canvas{
+    max-height:300px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>Blue Circle</h1>
+<p>Track blood sugar, meals, insulin, reports, and daily activity.</p>
+</div>
+
+<div class="grid">
+
+<!-- Blood Sugar -->
+<div class="card">
+
+<h2>Current Blood Sugar Level</h2>
+
+<div class="glucose">
+
+<div class="glucose-value" id="currentGlucose">
+110
+</div>
+
+<div>mg/dL</div>
+
+<div class="status" id="status">
+🟢 Normal
+</div>
+
+</div>
+
+</div>
+
+<!-- Chart -->
+<div class="card large-card">
+
+<h2>Blood Sugar Analytics</h2>
+
+<div class="chart-controls">
+
+<button onclick="changeChart('day')">
+Today
+</button>
+
+<button onclick="changeChart('month')">
+Month
+</button>
+
+<button onclick="changeChart('year')">
+Year
+</button>
+
+</div>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<!-- Reports -->
+<div class="card">
+
+<h2>📊 Reports</h2>
+
+<div class="report-box">
+
+<div class="report">
+<h3>Average</h3>
+<p id="avg">0</p>
+</div>
+
+<div class="report">
+<h3>Highest</h3>
+<p id="high">0</p>
+</div>
+
+<div class="report">
+<h3>Lowest</h3>
+<p id="low">0</p>
+</div>
+
+<div class="report">
+<h3>Readings</h3>
+<p id="count">0</p>
+</div>
+
+</div>
+
+</div>
+
+<!-- Medication -->
+<div class="card">
+
+<h2>💉 Medication Reminder</h2>
+
+<div class="list">
+
+<div class="item">
+<b>Rapid-acting insulin</b><br>
+<small>8:00 AM</small>
+</div>
+
+<div class="item">
+<b>Check blood sugar</b><br>
+<small>2:00 PM</small>
+</div>
+
+<div class="item">
+<b>Long-acting insulin</b><br>
+<small>8:00 PM</small>
+</div>
+
+</div>
+
+</div>
+
+<!-- Meals -->
+<div class="card">
+
+<h2>🍽 Meal Tips</h2>
+
+<div class="list">
+
+<div class="item">
+🥗 Healthy salad
+</div>
+
+<div class="item">
+🍎 Low sugar fruits
+</div>
+
+<div class="item">
+🚫 Avoid soft drinks
+</div>
+
+</div>
+
+</div>
+
+<!-- Activity -->
+<div class="card">
+
+<h2>🏃 Activity</h2>
+
+<div class="list">
+
+<div class="item">
+🚶 Steps:
+<b id="stepsText">0</b>
+</div>
+
+<div class="item">
+🔥 Calories Burned:
+<b id="caloriesText">0</b>
+</div>
+
+</div>
+
+</div>
+
+<!-- Alerts -->
+<div class="card">
+
+<h2>⚠️ Alert</h2>
+
+<div class="alert" id="alert">
+Blood sugar is in healthy range.
+</div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="card large-card">
+
+<h2>⚡ Quick Actions</h2>
+
+<div class="buttons">
+
+<button onclick="openPopup('readingPopup')">
+➕ Add Reading
+</button>
+
+<button onclick="openPopup('insulinPopup')">
+💉 Log Insulin
+</button>
+
+<button onclick="openPopup('mealPopup')">
+🍽 Add Meal
+</button>
+
+<button onclick="openPopup('activityPopup')">
+🏃 Add Activity
+</button>
+
+<button onclick="openPopup('reportsPopup');generateReports();">
+📊 View Reports
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Add Reading -->
+<div class="popup" id="readingPopup">
+
+<div class="popup-content">
+
+<h2>Add Blood Sugar Reading</h2>
+
+<input type="number"
+id="readingValue"
+placeholder="Blood Sugar mg/dL">
+
+<button onclick="saveReading()">
+Save Reading
+</button>
+
+<button class="close-btn"
+onclick="closePopup('readingPopup')">
+Close
+</button>
+
+</div>
+
+</div>
+
+<!-- Insulin -->
+<div class="popup" id="insulinPopup">
+
+<div class="popup-content">
+
+<h2>Log Insulin</h2>
+
+<input type="text"
+id="insulinType"
+placeholder="Insulin Type">
+
+<input type="number"
+id="insulinDose"
+placeholder="Dose">
+
+<button onclick="saveInsulin()">
+Save Insulin
+</button>
+
+<button class="close-btn"
+onclick="closePopup('insulinPopup')">
+Close
+</button>
+
+</div>
+
+</div>
+
+<!-- Meal -->
+<div class="popup" id="mealPopup">
+
+<div class="popup-content">
+
+<h2>Add Meal</h2>
+
+<input type="text"
+id="mealName"
+placeholder="Meal Name">
+
+<input type="number"
+id="mealCalories"
+placeholder="Calories">
+
+<button onclick="saveMeal()">
+Save Meal
+</button>
+
+<button class="close-btn"
+onclick="closePopup('mealPopup')">
+Close
+</button>
+
+</div>
+
+</div>
+
+<!-- Activity -->
+<div class="popup" id="activityPopup">
+
+<div class="popup-content">
+
+<h2>Add Activity</h2>
+
+<input type="number"
+id="stepsInput"
+placeholder="Steps">
+
+<input type="number"
+id="caloriesInput"
+placeholder="Calories Burned">
+
+<button onclick="saveActivity()">
+Save Activity
+</button>
+
+<button class="close-btn"
+onclick="closePopup('activityPopup')">
+Close
+</button>
+
+</div>
+
+</div>
+
+<!-- Reports -->
+<div class="popup" id="reportsPopup">
+
+<div class="popup-content">
+
+<h2>Health Reports</h2>
+
+<div class="history-box"
+id="reportsContent">
+</div>
+
+<button class="close-btn"
+onclick="closePopup('reportsPopup')">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let glucoseData =
+JSON.parse(localStorage.getItem("glucoseData"))
+|| [95,110,120,130,115];
+
+let insulinLogs =
+JSON.parse(localStorage.getItem("insulinLogs"))
+|| [];
+
+let meals =
+JSON.parse(localStorage.getItem("meals"))
+|| [];
+
+let activity =
+JSON.parse(localStorage.getItem("activity"))
+|| {
+steps:0,
+calories:0
+};
+
+document.getElementById("stepsText").innerHTML =
+activity.steps;
+
+document.getElementById("caloriesText").innerHTML =
+activity.calories;
+
+function updateDashboard(){
+
+let latest =
+glucoseData[glucoseData.length - 1];
+
+document.getElementById("currentGlucose")
+.innerHTML = latest;
+
+if(latest < 70){
+
+document.getElementById("status")
+.innerHTML = "🔴 Low";
+
+document.getElementById("status")
+.style.background = "#fee2e2";
+
+document.getElementById("status")
+.style.color = "#dc2626";
+
+document.getElementById("alert")
+.innerHTML =
+"Warning: Blood sugar is too low.";
+
+}
+
+else if(latest <= 140){
+
+document.getElementById("status")
+.innerHTML = "🟢 Normal";
+
+document.getElementById("status")
+.style.background = "#dcfce7";
+
+document.getElementById("status")
+.style.color = "#15803d";
+
+document.getElementById("alert")
+.innerHTML =
+"Blood sugar is in healthy range.";
+
+}
+
+else{
+
+document.getElementById("status")
+.innerHTML = "🟡 High";
+
+document.getElementById("status")
+.style.background = "#fef3c7";
+
+document.getElementById("status")
+.style.color = "#b45309";
+
+document.getElementById("alert")
+.innerHTML =
+"Blood sugar is higher than normal.";
+
+}
+
+document.getElementById("avg")
+.innerHTML =
+Math.round(
+glucoseData.reduce((a,b)=>a+b)
+/
+glucoseData.length
+);
+
+document.getElementById("high")
+.innerHTML =
+Math.max(...glucoseData);
+
+document.getElementById("low")
+.innerHTML =
+Math.min(...glucoseData);
+
+document.getElementById("count")
+.innerHTML =
+glucoseData.length;
+
+}
+
+const ctx =
+document.getElementById("chart");
+
+let chart =
+new Chart(ctx,{
+
+type:'line',
+
+data:{
+labels:
+glucoseData.map((_,i)=>`#${i+1}`),
+
+datasets:[{
+
+label:'Blood Sugar',
+
+data:glucoseData,
+
+borderColor:'#c8a27a',
+
+backgroundColor:
+'rgba(200,162,122,0.2)',
+
+fill:true,
+
+tension:0.4,
+
+pointRadius:5
+
+}]
+},
+
+options:{
+responsive:true
+}
+
+});
+
+function saveReading(){
+
+let value =
+Number(
+document.getElementById("readingValue").value
+);
+
+if(!value) return;
+
+glucoseData.push(value);
+
+localStorage.setItem(
+"glucoseData",
+JSON.stringify(glucoseData)
+);
+
+chart.data.labels.push(
+`#${glucoseData.length}`
+);
+
+chart.data.datasets[0].data =
+glucoseData;
+
+chart.update();
+
+updateDashboard();
+
+closePopup("readingPopup");
+
+}
+
+function saveInsulin(){
+
+let type =
+document.getElementById("insulinType").value;
+
+let dose =
+document.getElementById("insulinDose").value;
+
+if(!type || !dose) return;
+
+insulinLogs.push({
+
+type,
+dose,
+time:new Date().toLocaleString()
+
+});
+
+localStorage.setItem(
+"insulinLogs",
+JSON.stringify(insulinLogs)
+);
+
+closePopup("insulinPopup");
+
+alert("Insulin saved successfully.");
+
+}
+
+function saveMeal(){
+
+let name =
+document.getElementById("mealName").value;
+
+let calories =
+document.getElementById("mealCalories").value;
+
+if(!name || !calories) return;
+
+meals.push({
+
+name,
+calories,
+time:new Date().toLocaleString()
+
+});
+
+localStorage.setItem(
+"meals",
+JSON.stringify(meals)
+);
+
+closePopup("mealPopup");
+
+alert("Meal saved successfully.");
+
+}
+
+function saveActivity(){
+
+let steps =
+document.getElementById("stepsInput").value;
+
+let calories =
+document.getElementById("caloriesInput").value;
+
+activity.steps = steps;
+activity.calories = calories;
+
+localStorage.setItem(
+"activity",
+JSON.stringify(activity)
+);
+
+document.getElementById("stepsText")
+.innerHTML = steps;
+
+document.getElementById("caloriesText")
+.innerHTML = calories;
+
+closePopup("activityPopup");
+
+}
+
+function generateReports(){
+
+let box =
+document.getElementById("reportsContent");
+
+box.innerHTML = "";
+
+glucoseData.forEach((g,i)=>{
+
+box.innerHTML += `
+
+<div class="history-item">
+
+🩸 Reading ${i+1}: ${g} mg/dL
+
+</div>
+
+`;
+
+});
+
+insulinLogs.forEach(log=>{
+
+box.innerHTML += `
+
+<div class="history-item">
+
+💉 ${log.type}<br>
+
+Dose: ${log.dose}<br>
+
+<small>${log.time}</small>
+
+</div>
+
+`;
+
+});
+
+meals.forEach(meal=>{
+
+box.innerHTML += `
+
+<div class="history-item">
+
+🍽 ${meal.name}<br>
+
+Calories: ${meal.calories}<br>
+
+<small>${meal.time}</small>
+
+</div>
+
+`;
+
+});
+
+}
+
+function changeChart(type){
+
+if(type === "day"){
+
+chart.data.datasets[0].data =
+glucoseData.slice(-7);
+
+}
+
+if(type === "month"){
+
+chart.data.datasets[0].data =
+glucoseData.slice(-15);
+
+}
+
+if(type === "year"){
+
+chart.data.datasets[0].data =
+glucoseData;
+
+}
+
+chart.update();
+
+}
+
+function openPopup(id){
+
+document.getElementById(id)
+.style.display = "flex";
+
+}
+
+function closePopup(id){
+
+document.getElementById(id)
+.style.display = "none";
+
+}
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
